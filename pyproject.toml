@@ -20,6 +20,9 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# src/ layout: without this a fresh clone cannot import the package
+# and every test errors on collection.
+pythonpath = ["src"]
 
 [tool.ruff]
 line-length = 110
