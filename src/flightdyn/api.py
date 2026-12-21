@@ -17,6 +17,7 @@ check that it reproduces those numbers to the last bit.
 
 from __future__ import annotations
 
+import dataclasses
 import math
 from collections.abc import Mapping
 from dataclasses import dataclass, field
@@ -63,6 +64,46 @@ class Case:
     altitude_m: float
     reference_modes: Mapping[str, Mode] = field(default_factory=dict)
     reference_source: str = ""
+
+    def with_derivatives(self, **changes: float) -> Case:
+        """The same aircraft and flight condition with some derivatives changed.
+
+        Any field of the longitudinal or lateral derivative sets may be given, for
+        example ``case.with_derivatives(Cm_alpha=-1.6, Cm_q=-25.0)``. Unknown names
+        raise ``TypeError`` rather than being silently ignored.
+
+        The published reference is **dropped**: a modified aircraft is not the one
+        that was measured, so comparing it against the original data would be
+        manufactured validation. The trim incidence used to back out the
+        zero-incidence intercepts is kept, so the expansion point is unchanged.
+        """
+        m = self.model
+        lon_fields = {f.name for f in dataclasses.fields(m.lon)}
+        lat_fields = {f.name for f in dataclasses.fields(m.lat)}
+        unknown = set(changes) - lon_fields - lat_fields
+        if unknown:
+            raise TypeError(f"not a derivative of this model: {', '.join(sorted(unknown))}")
+
+        lon = dataclasses.replace(m.lon, **{k: v for k, v in changes.items() if k in lon_fields})
+        lat = dataclasses.replace(m.lat, **{k: v for k, v in changes.items() if k in lat_fields})
+        model = AeroModel(
+            m.geom,
+            lon,
+            lat,
+            m.alpha_trim,
+            m.prop,
+            mach_trim=m.mach_trim,
+            speed_of_sound_m_s=m.a_sound,
+            warn_outside_envelope=m.warn,
+        )
+        label = ", ".join(f"{k}={v:g}" for k, v in changes.items())
+        return dataclasses.replace(
+            self,
+            name=f"{self.name} [modified: {label}]",
+            model=model,
+            reference_modes={},
+            reference_source="",
+        )
 
 
 @dataclass(frozen=True)

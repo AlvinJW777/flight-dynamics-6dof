@@ -28,3 +28,6 @@ coverage.xml
 htmlcov/
 dist/
 build/
+
+# Example outputs
+examples/output/

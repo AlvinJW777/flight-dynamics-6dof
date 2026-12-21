@@ -168,3 +168,54 @@ class TestCommandLine:
 
     def test_version_attribute_is_a_string(self):
         assert isinstance(fd.__version__, str) and fd.__version__
+
+
+class TestModifiedDerivatives:
+    """with_derivatives() underpins the sensitivity example, so its physics is checked."""
+
+    def test_no_change_reproduces_the_original_exactly(self, result):
+        same = fd.b747_fc2().with_derivatives(Cm_alpha=b747.FC2_LONGITUDINAL.Cm_alpha)
+        assert np.array_equal(fd.analyse(same).A, result.A)
+
+    def test_modified_aircraft_is_not_validated_against_the_original_data(self):
+        modified = fd.b747_fc2().with_derivatives(Cm_q=-30.0)
+        assert modified.reference_modes == {}
+        assert "modified: Cm_q=-30" in modified.name
+        assert fd.analyse(modified).compare() == []
+
+    def test_unknown_name_is_rejected(self):
+        with pytest.raises(TypeError, match="Cm_alfa"):
+            fd.b747_fc2().with_derivatives(Cm_alfa=-1.0)
+
+    def test_lateral_derivatives_route_to_the_lateral_set(self):
+        base = fd.b747_fc2()
+        changed = base.with_derivatives(Cn_beta=2 * b747.FC2_LATERAL.Cn_beta)
+        assert changed.model.lat.Cn_beta == 2 * b747.FC2_LATERAL.Cn_beta
+        assert changed.model.lon == base.model.lon
+
+    # The trends below are textbook flight mechanics. The model is not told them;
+    # they must emerge from the equations of motion.
+
+    def test_more_static_stability_raises_short_period_frequency(self):
+        base = fd.b747_fc2().model.lon.Cm_alpha
+        w = [
+            fd.analyse(fd.b747_fc2().with_derivatives(Cm_alpha=k * base)).modes["short_period"].omega_n
+            for k in (0.7, 1.0, 1.3)
+        ]
+        assert w[0] < w[1] < w[2]
+
+    def test_more_pitch_damping_raises_short_period_damping(self):
+        base = fd.b747_fc2().model.lon.Cm_q
+        z = [
+            fd.analyse(fd.b747_fc2().with_derivatives(Cm_q=k * base)).modes["short_period"].zeta
+            for k in (0.7, 1.0, 1.3)
+        ]
+        assert z[0] < z[1] < z[2]
+
+    def test_more_weathercock_stability_raises_dutch_roll_frequency(self):
+        base = fd.b747_fc2().model.lat.Cn_beta
+        w = [
+            fd.analyse(fd.b747_fc2().with_derivatives(Cn_beta=k * base)).modes["dutch_roll"].omega_n
+            for k in (0.7, 1.0, 1.3)
+        ]
+        assert w[0] < w[1] < w[2]
