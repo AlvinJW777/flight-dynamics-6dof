@@ -1,0 +1,51 @@
+name: Validation discrepancy
+description: A computed value, transcribed coefficient or documented figure disagrees with a published source.
+labels: ["validation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        These reports are among the most valuable this project receives. The aircraft data was
+        transcribed by hand from scanned 1972 documents, and a mistyped derivative produces a
+        model that trims perfectly and has wrong modes — a silent failure.
+
+        Please give enough detail that someone else can check the source in a few minutes.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What disagrees?
+      options:
+        - A transcribed input value (a derivative, mass, inertia or geometry entry)
+        - A computed result (a mode, a trim value, a state-matrix entry)
+        - A figure quoted in the documentation
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: Document, table and page.
+      placeholder: NASA CR-2144, Table IX-2, PDF page 221
+    validations:
+      required: true
+  - type: input
+    id: published
+    attributes:
+      label: Published value
+    validations:
+      required: true
+  - type: input
+    id: ours
+    attributes:
+      label: Value in this repository, and where
+      placeholder: "0.629 in src/flightdyn/aircraft/b747.py, FC2_MODES['short_period']"
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else
+      description: >-
+        Which side do you think is wrong, and why? Sign and axis-system conventions are a common
+        cause — CR-2144 uses the same symbol for body- and stability-axis lateral derivatives.

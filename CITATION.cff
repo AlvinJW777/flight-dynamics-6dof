@@ -1,0 +1,44 @@
+cff-version: 1.2.0
+message: >-
+  If you use this software, please cite it using the metadata below.
+  If you use the Boeing 747 data, please also cite NASA CR-2144, the original source.
+type: software
+title: "flightdyn: six-degree-of-freedom aircraft flight dynamics, verified and validated against NASA CR-2144"
+abstract: >-
+  A nonlinear six-degree-of-freedom rigid-body aircraft model with quaternion attitude,
+  a nonlinear trim solver, numerical linearisation and classical mode identification.
+  The Boeing 747 at NASA CR-2144 flight condition 2 is used for verification (the
+  numerically linearised state matrix against tabulated dimensional derivatives) and,
+  separately, for validation (computed longitudinal modes against published transfer
+  function factors).
+authors:
+  - family-names: Wilson
+    given-names: Alvin
+version: 0.1.0
+date-released: "2026-12-21"
+license: MIT
+repository-code: "https://github.com/AlvinJW777/flight-dynamics-6dof"
+url: "https://github.com/AlvinJW777/flight-dynamics-6dof"
+keywords:
+  - flight dynamics
+  - aerospace engineering
+  - six degrees of freedom
+  - stability and control
+  - trim
+  - linearisation
+  - modal analysis
+  - verification and validation
+  - Boeing 747
+references:
+  - type: report
+    title: "Aircraft Handling Qualities Data"
+    authors:
+      - family-names: Heffley
+        given-names: Robert K.
+      - family-names: Jewell
+        given-names: Wayne F.
+    institution:
+      name: NASA
+    number: CR-2144
+    year: 1972
+    month: 12

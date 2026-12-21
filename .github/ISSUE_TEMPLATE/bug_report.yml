@@ -1,0 +1,40 @@
+name: Bug report
+description: Something errors, crashes or behaves differently from its documentation.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. If the problem is that a **number disagrees with a published
+        source**, please use the *Validation discrepancy* template instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Include the full error message or traceback if there is one.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Minimal code to reproduce
+      render: python
+      placeholder: |
+        import flightdyn as fd
+        result = fd.analyse(fd.b747_fc2())
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versions
+      description: Output of `flightdyn --version`, plus your Python, numpy and scipy versions and OS.
+      placeholder: flightdyn 0.1.0, Python 3.12, numpy 2.5, scipy 1.18, Windows 11
+    validations:
+      required: true

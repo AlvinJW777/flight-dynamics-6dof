@@ -134,7 +134,7 @@ CR-2144's lateral transfer functions were not transcribed.
 | | Status |
 |---|---|
 | `src/flightdyn/` — 11 modules | ✅ |
-| Test suite | ✅ 222 tests, ~45 s |
+| Test suite | ✅ 253 tests, about a minute |
 | README.md with results and figures | ✅ |
 | ASSUMPTIONS.md | ✅ |
 | VALIDATION.md | ✅ |

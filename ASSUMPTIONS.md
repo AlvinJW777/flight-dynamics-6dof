@@ -209,6 +209,6 @@ needed for the comparisons made.
 ## 7. Reproducibility
 
 - No randomness anywhere; results are deterministic.
-- 222 tests, ~45 s.
+- 253 tests, about a minute (222 physics and data tests, plus the API and example tests added in v0.1.0).
 - Figures and the visualiser regenerate from `scripts/`.
 - Results are hardware-independent to the limits of IEEE-754 double arithmetic.

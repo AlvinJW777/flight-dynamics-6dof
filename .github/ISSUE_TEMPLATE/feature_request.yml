@@ -1,0 +1,29 @@
+name: Feature or improvement
+description: Propose a new capability, aircraft, analysis or example.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would this let you do?
+      description: Describe the use — a course exercise, a research question, a comparison you want to make.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed approach
+  - type: textarea
+    id: evidence
+    attributes:
+      label: How would we know it is right?
+      description: >-
+        Every result here is checked against an independent reference. Is there published data,
+        an analytical solution or a physical invariant this could be tested against? It is fine
+        not to know yet — say so.
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Contribution
+      options:
+        - label: I would be willing to work on this, with guidance.

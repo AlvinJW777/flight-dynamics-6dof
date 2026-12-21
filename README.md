@@ -1,11 +1,33 @@
-# Six-Degree-of-Freedom Flight Dynamics
+# flightdyn — Six-Degree-of-Freedom Flight Dynamics
+
+[![CI](https://github.com/AlvinJW777/flight-dynamics-6dof/actions/workflows/ci.yml/badge.svg)](https://github.com/AlvinJW777/flight-dynamics-6dof/actions/workflows/ci.yml)
+[![Python](https://img.shields.io/badge/python-3.10%20%E2%80%93%203.15-blue)](https://github.com/AlvinJW777/flight-dynamics-6dof/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 A nonlinear rigid-body aircraft simulator built from the equations of motion, trimmed
-by nonlinear root-finding, linearised numerically, and validated against forty-year-old
-NASA flight data.
+by nonlinear root-finding, linearised numerically, and validated against NASA flight
+data published in 1972.
 
 Aircraft and reference data: Boeing 747, NASA CR-2144 Section IX — Heffley &amp; Jewell,
 *Aircraft Handling Qualities Data*, December 1972.
+
+**Who it is for.** Students and instructors in flight mechanics who want a model they can read
+end to end and trust; and anyone who needs a small, independently checked reference
+implementation of 6-DOF trim and linearisation to compare their own code against. Every result
+is tested against an external source — NASA tables, ISA tables, conservation laws, textbook
+trends — not against its own previous output.
+
+```bash
+pip install flightdyn
+flightdyn
+```
+
+```python
+import flightdyn as fd
+
+result = fd.analyse(fd.b747_fc2())   # trim, linearise, identify all five modes
+print(result.summary())               # with the NASA comparison
+```
 
 ---
 
@@ -110,18 +132,85 @@ implementation.
 Two timescales an order of magnitude apart: pitch rotation settling in seconds, energy
 exchange persisting for minutes.
 
-## Quick start
+## Installation
 
 ```bash
+pip install flightdyn                 # numpy and scipy only
+pip install "flightdyn[plot]"         # adds matplotlib, for the examples and figures
+```
+
+Or the latest development version straight from GitHub:
+
+```bash
+pip install "git+https://github.com/AlvinJW777/flight-dynamics-6dof.git"
+```
+
+Python 3.10 – 3.15 on Linux, Windows and macOS, all tested in CI — including a job that
+installs the oldest numpy and scipy the package claims to support.
+
+## Using it
+
+**From the command line** — reproduces the validation table above, and doubles as an
+installation check:
+
+```bash
+flightdyn            # or: python -m flightdyn
+```
+
+**From Python:**
+
+```python
+import flightdyn as fd
+
+result = fd.analyse(fd.b747_fc2())
+
+result.trim.summary()          # alpha, elevator, throttle, residual
+result.A                       # 12x12 state matrix (Euler chart)
+result.A_longitudinal          # 4x4 block over [u, w, q, theta]
+result.modes["dutch_roll"]     # eigenvalue, zeta, omega_n, period
+result.compare()               # computed vs published, only where a reference exists
+
+# What if the 747 were more stable in pitch?
+stiffer = fd.b747_fc2().with_derivatives(Cm_alpha=-1.6)
+fd.analyse(stiffer).modes["short_period"]
+```
+
+A modified aircraft is not compared with the NASA data — it is no longer the aircraft that was
+measured, and `with_derivatives` drops the reference for exactly that reason.
+
+The lower-level modules (`frames`, `dynamics`, `atmosphere`, `aerodynamics`, `trim`,
+`analysis.linear`, `aircraft.b747`) remain public for anyone building something different.
+
+## Examples
+
+Three runnable scripts in [`examples/`](examples/), each run by the test suite:
+
+| | |
+|---|---|
+| [`01_validate_the_747.py`](examples/01_validate_the_747.py) | The NASA comparison and pole map in a few lines |
+| [`02_mode_time_histories.py`](examples/02_mode_time_histories.py) | The short period and phugoid as motions from the nonlinear model, not just eigenvalues |
+| [`03_stability_derivative_sensitivity.py`](examples/03_stability_derivative_sensitivity.py) | What `Cm_alpha` and `Cm_q` actually do to the short period |
+
+## Development
+
+```bash
+git clone https://github.com/AlvinJW777/flight-dynamics-6dof.git
+cd flight-dynamics-6dof
 pip install -e ".[dev]"
-pytest                                    # 222 tests, ~47 s
+pytest                                    # 253 tests, about a minute
 python scripts/make_readme_figures.py
 ```
+
+Line and branch coverage is 96% at v0.1.0; CI fails below 90%.
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the project's standard of evidence and how to add an
+aircraft, and [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for how the modules fit together.
 
 ## Layout
 
 ```
 src/flightdyn/
+  api.py              high-level facade: Case, analyse(), b747_fc2() — no physics
+  __main__.py         the `flightdyn` command
   units.py            the single boundary where CR-2144's imperial units enter
   frames.py           quaternions, DCMs, air data — no rotation library imported
   dynamics.py         6-DOF rigid-body equations, 13 states
@@ -130,7 +219,8 @@ src/flightdyn/
   trim.py             nonlinear trim solver
   analysis/linear.py  numerical linearisation, eigenvalues, mode identification
   aircraft/b747.py    CR-2144 data with page references
-tests/                222 tests
+tests/                253 tests
+examples/             runnable teaching scripts
 references/           CR-2144 (not vendored — cited)
 ```
 
@@ -182,6 +272,22 @@ me, and the verification lives in the repository rather than being claimed about
 
 [DEFENCE_PACK.md](DEFENCE_PACK.md) answers 21 questions covering every learning outcome,
 including what was AI-assisted and how I know the result is right.
+
+## Citing
+
+If you use flightdyn in teaching or research, please cite it — GitHub's *Cite this repository*
+button uses [`CITATION.cff`](CITATION.cff). If you use the Boeing 747 data, please also cite the
+original source: Heffley, R.K. and Jewell, W.F., *Aircraft Handling Qualities Data*, NASA
+CR-2144, December 1972.
+
+## Project status and roadmap
+
+`0.x` alpha: the physics is verified and the API is new. What is planned — starting with
+validating the lateral modes against CR-2144 data that has been located but not yet transcribed
+— is in [`ROADMAP.md`](ROADMAP.md), kept separate from what exists. Changes are recorded in
+[`CHANGELOG.md`](CHANGELOG.md).
+
+**Not for flight-critical use.** This is an educational and research model and is not certified.
 
 ## License
 

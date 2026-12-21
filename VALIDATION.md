@@ -211,7 +211,7 @@ likely transcription error.
 
 ```bash
 pip install -e ".[dev]"
-pytest                                  # 222 tests, ~45 s
+pytest                                  # 253 tests, about a minute
 python scripts/make_readme_figures.py
 python scripts/make_visualiser.py
 ```
