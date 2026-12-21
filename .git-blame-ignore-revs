@@ -1,0 +1,5 @@
+# Mechanical formatting commits. GitHub skips these in blame automatically;
+# locally: git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# Apply ruff format
+8a5c5a1fab8dc0af2a6956aa4eed2eeaacdc1583
