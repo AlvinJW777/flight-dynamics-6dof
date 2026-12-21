@@ -28,16 +28,16 @@ import math
 from dataclasses import dataclass
 
 # --- ISA defining constants ---------------------------------------------------
-T0 = 288.15           # K, sea-level temperature
-P0 = 101325.0         # Pa, sea-level pressure
-RHO0 = 1.225          # kg/m^3, sea-level density
-G0 = 9.80665          # m/s^2, standard gravity
-R_AIR = 287.0528      # J/(kg K), specific gas constant for dry air
-GAMMA = 1.4           # ratio of specific heats
+T0 = 288.15  # K, sea-level temperature
+P0 = 101325.0  # Pa, sea-level pressure
+RHO0 = 1.225  # kg/m^3, sea-level density
+G0 = 9.80665  # m/s^2, standard gravity
+R_AIR = 287.0528  # J/(kg K), specific gas constant for dry air
+GAMMA = 1.4  # ratio of specific heats
 
-LAPSE_RATE = 0.0065   # K/m, temperature fall per metre in the troposphere
+LAPSE_RATE = 0.0065  # K/m, temperature fall per metre in the troposphere
 H_TROPOPAUSE = 11000.0
-T_TROPOPAUSE = T0 - LAPSE_RATE * H_TROPOPAUSE      # 216.65 K
+T_TROPOPAUSE = T0 - LAPSE_RATE * H_TROPOPAUSE  # 216.65 K
 H_MAX = 20000.0
 
 # Sutherland's law, for viscosity
@@ -79,9 +79,7 @@ def isa(altitude_m: float) -> AtmosphereState:
     """
     h = float(altitude_m)
     if h < -1000.0 or h > H_MAX:
-        raise ValueError(
-            f"altitude {h:.0f} m is outside the implemented range (-1000 to {H_MAX:.0f} m)"
-        )
+        raise ValueError(f"altitude {h:.0f} m is outside the implemented range (-1000 to {H_MAX:.0f} m)")
 
     if h <= H_TROPOPAUSE:
         temperature = T0 - LAPSE_RATE * h

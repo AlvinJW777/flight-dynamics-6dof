@@ -212,19 +212,19 @@ FC2_LATERAL = LateralDerivatives(
 #: The VERIFICATION target: our numerically linearised A matrix must reproduce
 #: the state matrix these imply.
 FC2_DIMENSIONAL_FT: dict[str, float] = {
-    "Xu": -0.0108,      # 1/s
-    "Zu": -0.150,       # 1/s
-    "Mu": 0.000181,     # 1/(ft s)
-    "Xw": 0.106,        # 1/s
-    "Zw": -0.613,       # 1/s
-    "Mw": -0.00193,     # 1/(ft s)
-    "Zwdot": 0.0338,    # dimensionless
-    "Zq": -7.58,        # ft/s
-    "Mwdot": -0.000240, # 1/ft
-    "Mq": -0.437,       # 1/s
-    "Xde": 0.971,       # ft/s^2
-    "Zde": -9.73,       # ft/s^2
-    "Mde": -0.574,      # 1/s^2
+    "Xu": -0.0108,  # 1/s
+    "Zu": -0.150,  # 1/s
+    "Mu": 0.000181,  # 1/(ft s)
+    "Xw": 0.106,  # 1/s
+    "Zw": -0.613,  # 1/s
+    "Mw": -0.00193,  # 1/(ft s)
+    "Zwdot": 0.0338,  # dimensionless
+    "Zq": -7.58,  # ft/s
+    "Mwdot": -0.000240,  # 1/ft
+    "Mq": -0.437,  # 1/s
+    "Xde": 0.971,  # ft/s^2
+    "Zde": -9.73,  # ft/s^2
+    "Mde": -0.574,  # 1/s^2
 }
 
 #: Table IX-5, column 2 (PDF p. 235), denominator factors of the bare-airframe

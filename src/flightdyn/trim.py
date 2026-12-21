@@ -108,9 +108,7 @@ def trim_straight_level(
         state = _build_state(alpha, speed_m_s, altitude_m)
         controls = Controls(elevator=elevator, throttle=throttle)
 
-        force, moment = model.forces_moments(
-            state[IDX_VEL], state[IDX_RATE], controls, density
-        )
+        force, moment = model.forces_moments(state[IDX_VEL], state[IDX_RATE], controls, density)
         force = force + gravity_body(state[6:10], body.mass)
 
         dx = rigid_body_derivative(state, force, moment, body)

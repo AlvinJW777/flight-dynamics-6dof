@@ -58,8 +58,13 @@ FRAMES = 400
 def simulate_modes():
     prop = Propulsion(lbf_to_n(4 * 46000.0), math.radians(2.5), ft_to_m(10.0))
     model = AeroModel(
-        GEOMETRY, FC2_LONGITUDINAL, FC2_LATERAL, FC2.alpha_trim_rad, prop,
-        mach_trim=FC2.mach, speed_of_sound_m_s=isa(FC2.altitude_m).speed_of_sound_m_s,
+        GEOMETRY,
+        FC2_LONGITUDINAL,
+        FC2_LATERAL,
+        FC2.alpha_trim_rad,
+        prop,
+        mach_trim=FC2.mach,
+        speed_of_sound_m_s=isa(FC2.altitude_m).speed_of_sound_m_s,
     )
     tr = trim_straight_level(model, FC2_BODY, FC2.true_airspeed_m_s, FC2.altitude_m)
     d = trimmed_derivative(model, FC2_BODY, FC2.altitude_m, tr.controls)
@@ -69,21 +74,51 @@ def simulate_modes():
 
     # Each entry: how to excite it, how long to watch, and the visual gain.
     recipes = [
-        ("short_period", "Short period", lon["short_period"], 30.0, 2.5,
-         lambda x: _set(x, IDX_RATE, [0.0, 0.045, 0.0]),
-         "Fast pitch rotation at nearly constant speed. Damps out in a few seconds."),
-        ("phugoid", "Phugoid", lon["phugoid"], 260.0, 8.0,
-         lambda x: _scale(x, IDX_VEL, 1.05),
-         "Slow trade of speed for height. Only drag removes energy, so it barely damps."),
-        ("dutch_roll", "Dutch roll", lat["dutch_roll"], 45.0, 2.5,
-         lambda x: _set(x, IDX_RATE, [0.0, 0.0, 0.05]),
-         "Coupled yaw and roll. Dihedral rolls it level while the fin yaws it back."),
-        ("roll_subsidence", "Roll subsidence", lat["roll_subsidence"], 12.0, 1.0,
-         lambda x: _set(x, IDX_RATE, [0.35, 0.0, 0.0]),
-         "Pure roll damping. The fastest mode — a real root, no oscillation."),
-        ("spiral", "Spiral", lat["spiral"], 200.0, 2.5,
-         lambda x: _bank(x, math.radians(6.0)),
-         "Very slow bank divergence or convergence. Here it slowly returns to level."),
+        (
+            "short_period",
+            "Short period",
+            lon["short_period"],
+            30.0,
+            2.5,
+            lambda x: _set(x, IDX_RATE, [0.0, 0.045, 0.0]),
+            "Fast pitch rotation at nearly constant speed. Damps out in a few seconds.",
+        ),
+        (
+            "phugoid",
+            "Phugoid",
+            lon["phugoid"],
+            260.0,
+            8.0,
+            lambda x: _scale(x, IDX_VEL, 1.05),
+            "Slow trade of speed for height. Only drag removes energy, so it barely damps.",
+        ),
+        (
+            "dutch_roll",
+            "Dutch roll",
+            lat["dutch_roll"],
+            45.0,
+            2.5,
+            lambda x: _set(x, IDX_RATE, [0.0, 0.0, 0.05]),
+            "Coupled yaw and roll. Dihedral rolls it level while the fin yaws it back.",
+        ),
+        (
+            "roll_subsidence",
+            "Roll subsidence",
+            lat["roll_subsidence"],
+            12.0,
+            1.0,
+            lambda x: _set(x, IDX_RATE, [0.35, 0.0, 0.0]),
+            "Pure roll damping. The fastest mode — a real root, no oscillation.",
+        ),
+        (
+            "spiral",
+            "Spiral",
+            lat["spiral"],
+            200.0,
+            2.5,
+            lambda x: _bank(x, math.radians(6.0)),
+            "Very slow bank divergence or convergence. Here it slowly returns to level.",
+        ),
     ]
 
     modes = []
@@ -97,25 +132,35 @@ def simulate_modes():
             phi, theta, psi = quat_to_euler(s[6:10])
             V, alpha, _beta = airdata(s[IDX_VEL])
             att.append([round(phi, 6), round(theta, 6), round(psi, 6)])
-            trace.append([round(math.degrees(alpha), 4), round(V - FC2.true_airspeed_m_s, 4),
-                          round(math.degrees(phi), 4)])
+            trace.append(
+                [
+                    round(math.degrees(alpha), 4),
+                    round(V - FC2.true_airspeed_m_s, 4),
+                    round(math.degrees(phi), 4),
+                ]
+            )
 
-        modes.append({
-            "key": key, "label": label, "blurb": blurb,
-            "dt": dt, "gain": gain, "seconds": seconds,
-            "attitude": att, "trace": trace,
-            "trim": [round(0.0, 6), round(tr.alpha_rad, 6), 0.0],
-            "zeta": round(mode.zeta, 4),
-            "omega": round(mode.omega_n, 4),
-            "period": None if not mode.is_oscillatory else round(mode.period_s, 2),
-            "tau": None if mode.is_oscillatory else round(mode.time_constant_s, 2),
-            "oscillatory": bool(mode.is_oscillatory),
-            "eig": [round(mode.eigenvalue.real, 5), round(abs(mode.eigenvalue.imag), 5)],
-        })
+        modes.append(
+            {
+                "key": key,
+                "label": label,
+                "blurb": blurb,
+                "dt": dt,
+                "gain": gain,
+                "seconds": seconds,
+                "attitude": att,
+                "trace": trace,
+                "trim": [round(0.0, 6), round(tr.alpha_rad, 6), 0.0],
+                "zeta": round(mode.zeta, 4),
+                "omega": round(mode.omega_n, 4),
+                "period": None if not mode.is_oscillatory else round(mode.period_s, 2),
+                "tau": None if mode.is_oscillatory else round(mode.time_constant_s, 2),
+                "oscillatory": bool(mode.is_oscillatory),
+                "eig": [round(mode.eigenvalue.real, 5), round(abs(mode.eigenvalue.imag), 5)],
+            }
+        )
 
-    published = {
-        k: {"zeta": v.zeta, "omega": v.omega_n_rad_s} for k, v in FC2_MODES.items()
-    }
+    published = {k: {"zeta": v.zeta, "omega": v.omega_n_rad_s} for k, v in FC2_MODES.items()}
     return modes, published, tr
 
 
@@ -131,6 +176,7 @@ def _scale(x, sl, f):
 
 def _bank(x, phi):
     from flightdyn.frames import euler_to_quat
+
     _, theta, _ = quat_to_euler(x[6:10])
     x[6:10] = euler_to_quat(phi, theta, 0.0)
     return x
@@ -142,15 +188,20 @@ def main() -> int:
     for m in modes:
         print(f"  {m['label']:<18} zeta={m['zeta']:+.4f}  {m['seconds']:.0f} s  gain x{m['gain']}")
 
-    payload = json.dumps({"modes": modes, "published": published,
-                          "trimAlphaDeg": round(math.degrees(tr.alpha_rad), 3),
-                          "trimSpeed": round(FC2.true_airspeed_m_s, 2)},
-                         separators=(",", ":"))
+    payload = json.dumps(
+        {
+            "modes": modes,
+            "published": published,
+            "trimAlphaDeg": round(math.degrees(tr.alpha_rad), 3),
+            "trimSpeed": round(FC2.true_airspeed_m_s, 2),
+        },
+        separators=(",", ":"),
+    )
 
     html = TEMPLATE.replace("/*__DATA__*/", payload)
     out = REPO / "visualiser.html"
     out.write_text(html, encoding="utf-8")
-    print(f"\n  wrote {out.name}  ({len(html)/1024:.0f} KB)")
+    print(f"\n  wrote {out.name}  ({len(html) / 1024:.0f} KB)")
     return 0
 
 

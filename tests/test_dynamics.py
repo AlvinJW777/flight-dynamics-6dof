@@ -183,8 +183,9 @@ class TestIntermediateAxis:
     def _max_off_axis_rate(self, spin_axis: int, seconds: float = 5.0) -> float:
         rates = [1e-4, 1e-4, 1e-4]
         rates[spin_axis] = 5.0
-        traj = propagate(free_derivative(self.PLAIN), make_state(rates=rates),
-                         dt=1e-3, n_steps=int(seconds / 1e-3))
+        traj = propagate(
+            free_derivative(self.PLAIN), make_state(rates=rates), dt=1e-3, n_steps=int(seconds / 1e-3)
+        )
         others = [i for i in range(3) if i != spin_axis]
         return float(np.max(np.abs(traj[:, IDX_RATE][:, others])))
 
@@ -252,8 +253,7 @@ class TestIntegrator:
         t_end = 2.0
 
         ours = propagate(deriv, x0, dt=5e-4, n_steps=int(t_end / 5e-4))[-1]
-        sol = solve_ivp(lambda t, x: deriv(x), (0.0, t_end), x0,
-                        method="DOP853", rtol=1e-12, atol=1e-12)
+        sol = solve_ivp(lambda t, x: deriv(x), (0.0, t_end), x0, method="DOP853", rtol=1e-12, atol=1e-12)
         theirs = sol.y[:, -1]
 
         np.testing.assert_allclose(ours[IDX_VEL], theirs[IDX_VEL], rtol=1e-7)
@@ -283,7 +283,8 @@ class TestCoupling:
 
     def test_a_yaw_rate_yaws_the_aircraft(self):
         x0 = make_state(velocity=(100.0, 0.0, 0.0), rates=(0.0, 0.0, 0.2))
-        traj = propagate(free_derivative(RigidBody(1000.0, 5000.0, 5000.0, 5000.0)),
-                         x0, dt=1e-3, n_steps=5000)  # 5 s
+        traj = propagate(
+            free_derivative(RigidBody(1000.0, 5000.0, 5000.0, 5000.0)), x0, dt=1e-3, n_steps=5000
+        )  # 5 s
         _, _, psi = quat_to_euler(traj[-1][IDX_QUAT])
         assert psi == pytest.approx(1.0, abs=1e-6)  # 0.2 rad/s x 5 s

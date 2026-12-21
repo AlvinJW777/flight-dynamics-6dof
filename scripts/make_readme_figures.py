@@ -81,8 +81,13 @@ def save(fig, name):
 def build():
     prop = Propulsion(lbf_to_n(4 * 46000.0), math.radians(2.5), ft_to_m(10.0))
     model = AeroModel(
-        GEOMETRY, FC2_LONGITUDINAL, FC2_LATERAL, FC2.alpha_trim_rad, prop,
-        mach_trim=FC2.mach, speed_of_sound_m_s=isa(FC2.altitude_m).speed_of_sound_m_s,
+        GEOMETRY,
+        FC2_LONGITUDINAL,
+        FC2_LATERAL,
+        FC2.alpha_trim_rad,
+        prop,
+        mach_trim=FC2.mach,
+        speed_of_sound_m_s=isa(FC2.altitude_m).speed_of_sound_m_s,
     )
     tr = trim_straight_level(model, FC2_BODY, FC2.true_airspeed_m_s, FC2.altitude_m)
     d13 = trimmed_derivative(model, FC2_BODY, FC2.altitude_m, tr.controls)
@@ -100,13 +105,20 @@ def figure_poles(A):
     # --- longitudinal, with the published reference overlaid
     for key, colour in (("short_period", BLUE), ("phugoid", RED)):
         e = lon[key].eigenvalue
-        ax1.plot([e.real, e.real], [e.imag, -e.imag], "o", color=colour, ms=9,
-                 label=f"{key.replace('_', ' ')} (computed)")
+        ax1.plot(
+            [e.real, e.real],
+            [e.imag, -e.imag],
+            "o",
+            color=colour,
+            ms=9,
+            label=f"{key.replace('_', ' ')} (computed)",
+        )
         ref = FC2_MODES[key]
         s = -ref.zeta * ref.omega_n_rad_s
         w = ref.omega_n_rad_s * math.sqrt(max(0.0, 1 - ref.zeta**2))
-        ax1.plot([s, s], [w, -w], "x", color=colour, ms=11, mew=2.2,
-                 label=f"{key.replace('_', ' ')} (CR-2144)")
+        ax1.plot(
+            [s, s], [w, -w], "x", color=colour, ms=11, mew=2.2, label=f"{key.replace('_', ' ')} (CR-2144)"
+        )
 
     ax1.axhline(0, color=FG, lw=0.8, alpha=0.4)
     ax1.axvline(0, color=FG, lw=0.8, alpha=0.4)
@@ -119,21 +131,30 @@ def figure_poles(A):
     # --- lateral, character only (no transcribed reference)
     for key, colour in (("dutch_roll", GREEN), ("roll_subsidence", AMBER), ("spiral", "#7a4fa3")):
         e = lat[key].eigenvalue
-        ax2.plot([e.real, e.real], [e.imag, -e.imag], "o", color=colour, ms=9,
-                 label=key.replace("_", " "))
+        ax2.plot([e.real, e.real], [e.imag, -e.imag], "o", color=colour, ms=9, label=key.replace("_", " "))
     ax2.axhline(0, color=FG, lw=0.8, alpha=0.4)
     ax2.axvline(0, color=FG, lw=0.8, alpha=0.4)
     ax2.margins(0.18)
-    style(ax2, "Lateral poles (character only — no reference transcribed)",
-          "real part (1/s)", "imaginary part (rad/s)")
+    style(
+        ax2,
+        "Lateral poles (character only — no reference transcribed)",
+        "real part (1/s)",
+        "imaginary part (rad/s)",
+    )
     leg = ax2.legend(fontsize=8, framealpha=0.95, edgecolor=GRID, loc="upper left")
     for t in leg.get_texts():
         t.set_color(FG)
 
-    fig.text(0.5, -0.04,
-             "Circles computed from the numerically linearised nonlinear model; crosses are "
-             "CR-2144 Table IX-5. Everything is in the left half-plane, so every mode is stable.",
-             ha="center", color=FG, fontsize=8.5, alpha=0.8)
+    fig.text(
+        0.5,
+        -0.04,
+        "Circles computed from the numerically linearised nonlinear model; crosses are "
+        "CR-2144 Table IX-5. Everything is in the left half-plane, so every mode is stable.",
+        ha="center",
+        color=FG,
+        fontsize=8.5,
+        alpha=0.8,
+    )
     save(fig, "01_pole_map.png")
 
 
@@ -152,16 +173,29 @@ def figure_perturbation(model, tr, d13, A):
         ax.loglog(steps, errors, "o-", color=colour, lw=1.6, ms=5)
         predicted = eps13 * scale
         ax.axvline(predicted, color=FG, ls="--", lw=1.2, alpha=0.7)
-        ax.text(predicted * 1.4, max(errors) * 0.2, f"$\\epsilon^{{1/3}}\\times$scale\n{predicted:.1e}",
-                color=FG, fontsize=8.5, alpha=0.85)
+        ax.text(
+            predicted * 1.4,
+            max(errors) * 0.2,
+            f"$\\epsilon^{{1/3}}\\times$scale\n{predicted:.1e}",
+            color=FG,
+            fontsize=8.5,
+            alpha=0.85,
+        )
         style(ax, label, "perturbation size $h$")
     ax1.set_ylabel("error vs converged Jacobian column", color=FG, fontsize=10)
 
-    fig.text(0.5, -0.06,
-             "Left: truncation error falls as h² until round-off takes over, giving the classic V with its "
-             "minimum where theory predicts. Right: the dynamics are nearly linear in q, so there is almost no "
-             "truncation error to grow — the curve flattens instead of turning up.",
-             ha="center", color=FG, fontsize=8.5, alpha=0.8, wrap=True)
+    fig.text(
+        0.5,
+        -0.06,
+        "Left: truncation error falls as h² until round-off takes over, giving the classic V with its "
+        "minimum where theory predicts. Right: the dynamics are nearly linear in q, so there is almost no "
+        "truncation error to grow — the curve flattens instead of turning up.",
+        ha="center",
+        color=FG,
+        fontsize=8.5,
+        alpha=0.8,
+        wrap=True,
+    )
     save(fig, "02_perturbation_size.png")
 
 
@@ -178,9 +212,12 @@ def figure_modes(model, tr, d13, A):
     t = np.arange(traj.shape[0]) * 0.01
     theta = np.array([quat_to_euler(s[6:10])[1] for s in traj])
     axes[0].plot(t, np.degrees(theta - theta[0]), color=BLUE, lw=1.5)
-    style(axes[0], f"Short period — pitch rate perturbation "
-                   f"($\\zeta$={lon['short_period'].zeta:.3f}, T={lon['short_period'].period_s:.1f} s)",
-          ylabel="$\\Delta\\theta$ (deg)")
+    style(
+        axes[0],
+        f"Short period — pitch rate perturbation "
+        f"($\\zeta$={lon['short_period'].zeta:.3f}, T={lon['short_period'].period_s:.1f} s)",
+        ylabel="$\\Delta\\theta$ (deg)",
+    )
 
     # phugoid: speed perturbation, watch speed over a long window
     x0 = tr.state.copy()
@@ -189,14 +226,24 @@ def figure_modes(model, tr, d13, A):
     t = np.arange(traj.shape[0]) * 0.02
     speed = np.linalg.norm(traj[:, IDX_VEL], axis=1)
     axes[1].plot(t, speed - speed[0], color=RED, lw=1.5)
-    style(axes[1], f"Phugoid — 3% speed perturbation "
-                   f"($\\zeta$={lon['phugoid'].zeta:.4f}, T={lon['phugoid'].period_s:.0f} s)",
-          xlabel="time (s)", ylabel="$\\Delta V$ (m/s)")
+    style(
+        axes[1],
+        f"Phugoid — 3% speed perturbation "
+        f"($\\zeta$={lon['phugoid'].zeta:.4f}, T={lon['phugoid'].period_s:.0f} s)",
+        xlabel="time (s)",
+        ylabel="$\\Delta V$ (m/s)",
+    )
 
-    fig.text(0.5, -0.03,
-             "Two timescales an order of magnitude apart: pitch rotation settling in seconds, "
-             "energy exchange persisting for minutes.",
-             ha="center", color=FG, fontsize=8.5, alpha=0.8)
+    fig.text(
+        0.5,
+        -0.03,
+        "Two timescales an order of magnitude apart: pitch rotation settling in seconds, "
+        "energy exchange persisting for minutes.",
+        ha="center",
+        color=FG,
+        fontsize=8.5,
+        alpha=0.8,
+    )
     fig.tight_layout()
     save(fig, "03_mode_responses.png")
 

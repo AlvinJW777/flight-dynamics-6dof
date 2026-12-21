@@ -149,7 +149,7 @@ class TestAgainstScipy:
 
     def test_dcm_matches_scipy_transposed(self):
         for q in random_quats(200, seed=13):
-            expected = self.to_scipy(q).as_matrix().T   # active -> passive
+            expected = self.to_scipy(q).as_matrix().T  # active -> passive
             np.testing.assert_allclose(quat_to_dcm(q), expected, atol=1e-13)
 
     def test_euler_matches_scipy(self):
@@ -176,9 +176,7 @@ class TestKinematics:
         skew, the quaternion will drift no matter how small the timestep."""
         for omega in ([0.1, 0, 0], [0, 0.2, 0], [0, 0, -0.3], [0.1, -0.2, 0.3]):
             # reconstruct Omega column by column from the linear operator
-            Omega = np.column_stack([
-                2.0 * quat_kinematics(basis, omega) for basis in np.eye(4)
-            ])
+            Omega = np.column_stack([2.0 * quat_kinematics(basis, omega) for basis in np.eye(4)])
             np.testing.assert_allclose(Omega, -Omega.T, atol=1e-15)
 
     def test_zero_rate_gives_zero_derivative(self):

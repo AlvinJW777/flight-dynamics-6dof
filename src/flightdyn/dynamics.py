@@ -81,11 +81,13 @@ class RigidBody:
 
     @property
     def inertia(self) -> np.ndarray:
-        return np.array([
-            [self.Ixx, 0.0, -self.Ixz],
-            [0.0, self.Iyy, 0.0],
-            [-self.Ixz, 0.0, self.Izz],
-        ])
+        return np.array(
+            [
+                [self.Ixx, 0.0, -self.Ixz],
+                [0.0, self.Iyy, 0.0],
+                [-self.Ixz, 0.0, self.Izz],
+            ]
+        )
 
     @property
     def inertia_inverse(self) -> np.ndarray:

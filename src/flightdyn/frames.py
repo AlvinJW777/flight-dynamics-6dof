@@ -45,12 +45,14 @@ def quat_multiply(a: np.ndarray, b: np.ndarray) -> np.ndarray:
     """
     a0, a1, a2, a3 = a
     b0, b1, b2, b3 = b
-    return np.array([
-        a0 * b0 - a1 * b1 - a2 * b2 - a3 * b3,
-        a0 * b1 + a1 * b0 + a2 * b3 - a3 * b2,
-        a0 * b2 - a1 * b3 + a2 * b0 + a3 * b1,
-        a0 * b3 + a1 * b2 - a2 * b1 + a3 * b0,
-    ])
+    return np.array(
+        [
+            a0 * b0 - a1 * b1 - a2 * b2 - a3 * b3,
+            a0 * b1 + a1 * b0 + a2 * b3 - a3 * b2,
+            a0 * b2 - a1 * b3 + a2 * b0 + a3 * b1,
+            a0 * b3 + a1 * b2 - a2 * b1 + a3 * b0,
+        ]
+    )
 
 
 def quat_conjugate(q: np.ndarray) -> np.ndarray:
@@ -72,11 +74,13 @@ def quat_to_dcm(q: np.ndarray) -> np.ndarray:
     transformation in the simulator.
     """
     q0, q1, q2, q3 = normalise(q)
-    return np.array([
-        [q0*q0 + q1*q1 - q2*q2 - q3*q3, 2*(q1*q2 + q0*q3),             2*(q1*q3 - q0*q2)],
-        [2*(q1*q2 - q0*q3),             q0*q0 - q1*q1 + q2*q2 - q3*q3, 2*(q2*q3 + q0*q1)],
-        [2*(q1*q3 + q0*q2),             2*(q2*q3 - q0*q1),             q0*q0 - q1*q1 - q2*q2 + q3*q3],
-    ])
+    return np.array(
+        [
+            [q0 * q0 + q1 * q1 - q2 * q2 - q3 * q3, 2 * (q1 * q2 + q0 * q3), 2 * (q1 * q3 - q0 * q2)],
+            [2 * (q1 * q2 - q0 * q3), q0 * q0 - q1 * q1 + q2 * q2 - q3 * q3, 2 * (q2 * q3 + q0 * q1)],
+            [2 * (q1 * q3 + q0 * q2), 2 * (q2 * q3 - q0 * q1), q0 * q0 - q1 * q1 - q2 * q2 + q3 * q3],
+        ]
+    )
 
 
 def dcm_to_quat(C: np.ndarray) -> np.ndarray:
@@ -116,12 +120,14 @@ def euler_to_quat(phi: float, theta: float, psi: float) -> np.ndarray:
     cphi, sphi = np.cos(phi / 2), np.sin(phi / 2)
     cth, sth = np.cos(theta / 2), np.sin(theta / 2)
     cpsi, spsi = np.cos(psi / 2), np.sin(psi / 2)
-    return np.array([
-        cphi * cth * cpsi + sphi * sth * spsi,
-        sphi * cth * cpsi - cphi * sth * spsi,
-        cphi * sth * cpsi + sphi * cth * spsi,
-        cphi * cth * spsi - sphi * sth * cpsi,
-    ])
+    return np.array(
+        [
+            cphi * cth * cpsi + sphi * sth * spsi,
+            sphi * cth * cpsi - cphi * sth * spsi,
+            cphi * sth * cpsi + sphi * cth * spsi,
+            cphi * cth * spsi - sphi * sth * cpsi,
+        ]
+    )
 
 
 def quat_to_euler(q: np.ndarray) -> tuple[float, float, float]:
@@ -151,12 +157,14 @@ def quat_kinematics(q: np.ndarray, omega: np.ndarray) -> np.ndarray:
     equation, which makes it a clean measure of integration error.
     """
     p, qq, r = omega
-    Omega = np.array([
-        [0.0, -p,  -qq, -r],
-        [p,    0.0, r,  -qq],
-        [qq,  -r,   0.0, p],
-        [r,    qq, -p,   0.0],
-    ])
+    Omega = np.array(
+        [
+            [0.0, -p, -qq, -r],
+            [p, 0.0, r, -qq],
+            [qq, -r, 0.0, p],
+            [r, qq, -p, 0.0],
+        ]
+    )
     return 0.5 * Omega @ np.asarray(q, dtype=float)
 
 

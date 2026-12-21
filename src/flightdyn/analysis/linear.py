@@ -41,8 +41,8 @@ EULER_STATE_NAMES = ("u", "v", "w", "p", "q", "r", "phi", "theta", "psi", "pn", 
 N_EULER = 12
 
 #: Classical decoupled subsets, as indices into the Euler state.
-LONGITUDINAL = (0, 2, 4, 7)   # u, w, q, theta
-LATERAL = (1, 3, 5, 6)        # v, p, r, phi
+LONGITUDINAL = (0, 2, 4, 7)  # u, w, q, theta
+LATERAL = (1, 3, 5, 6)  # v, p, r, phi
 
 #: Natural scale of each state, for sizing perturbations.
 STATE_SCALE = np.array([1.0, 1.0, 1.0, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 1.0, 1.0, 1.0])
@@ -181,8 +181,10 @@ class ModeEstimate:
 
     def __str__(self) -> str:
         if self.is_oscillatory:
-            return (f"{self.name:<16} zeta={self.zeta:+.4f}  omega_n={self.omega_n:.4f} rad/s  "
-                    f"T={self.period_s:.2f} s")
+            return (
+                f"{self.name:<16} zeta={self.zeta:+.4f}  omega_n={self.omega_n:.4f} rad/s  "
+                f"T={self.period_s:.2f} s"
+            )
         return f"{self.name:<16} real root {self.eigenvalue.real:+.5f} /s  tau={self.time_constant_s:.2f} s"
 
 
@@ -195,8 +197,7 @@ def longitudinal_modes(A_lon: np.ndarray) -> dict[str, ModeEstimate]:
     typically differ by an order of magnitude.
     """
     eigs = np.linalg.eigvals(A_lon)
-    pairs = sorted({complex(round(e.real, 12), round(abs(e.imag), 12)) for e in eigs},
-                   key=abs, reverse=True)
+    pairs = sorted({complex(round(e.real, 12), round(abs(e.imag), 12)) for e in eigs}, key=abs, reverse=True)
     out: dict[str, ModeEstimate] = {}
     if len(pairs) >= 1:
         out["short_period"] = ModeEstimate("short period", pairs[0])

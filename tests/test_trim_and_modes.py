@@ -60,7 +60,11 @@ PROPULSION = Propulsion(
 @pytest.fixture(scope="module")
 def model():
     return AeroModel(
-        GEOMETRY, FC2_LONGITUDINAL, FC2_LATERAL, FC2.alpha_trim_rad, PROPULSION,
+        GEOMETRY,
+        FC2_LONGITUDINAL,
+        FC2_LATERAL,
+        FC2.alpha_trim_rad,
+        PROPULSION,
         mach_trim=FC2.mach,
         speed_of_sound_m_s=isa(FC2.altitude_m).speed_of_sound_m_s,
     )
@@ -261,9 +265,7 @@ class TestPerturbationSize:
 
         best = steps[int(np.argmin(errors))]
         predicted = np.finfo(float).eps ** (1 / 3) * abs(y0[0])
-        assert 0.1 < best / predicted < 10.0, (
-            f"optimum {best:.1e} is far from the predicted {predicted:.1e}"
-        )
+        assert 0.1 < best / predicted < 10.0, f"optimum {best:.1e} is far from the predicted {predicted:.1e}"
 
     def test_error_rises_at_both_extremes_for_a_nonlinear_state(self, model, trimmed, A):
         """The V-curve. Round-off dominates at small h, truncation at large h.

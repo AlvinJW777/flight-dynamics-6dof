@@ -145,9 +145,7 @@ class AeroModel:
                 stacklevel=3,
             )
 
-    def coefficients(
-        self, v_body: np.ndarray, omega: np.ndarray, controls: Controls
-    ) -> dict[str, float]:
+    def coefficients(self, v_body: np.ndarray, omega: np.ndarray, controls: Controls) -> dict[str, float]:
         """Non-dimensional force and moment coefficients.
 
         Rate derivatives use the standard non-dimensionalisation from CR-2144
@@ -230,11 +228,13 @@ class AeroModel:
         fy = -drag * sb + side * cb
         fz = -drag * sa * cb - side * sa * sb - lift * ca
 
-        moment = np.array([
-            c["Cl"] * q_dyn * S * span,
-            c["Cm"] * q_dyn * S * chord,
-            c["Cn"] * q_dyn * S * span,
-        ])
+        moment = np.array(
+            [
+                c["Cl"] * q_dyn * S * span,
+                c["Cm"] * q_dyn * S * chord,
+                c["Cn"] * q_dyn * S * span,
+            ]
+        )
 
         thrust_f, thrust_m = self.prop.force_moment(controls.throttle)
         return np.array([fx, fy, fz]) + thrust_f, moment + thrust_m

@@ -110,8 +110,7 @@ class TestLiftEqualsWeight:
         lift = FC2_LONGITUDINAL.CL * FC2.dynamic_pressure_pa * GEOMETRY.wing_area_m2
         weight = FC2.mass_kg * G
         assert lift / weight == pytest.approx(1.0, rel=0.03), (
-            f"lift {lift:,.0f} N vs weight {weight:,.0f} N — "
-            "check CL, q, S and mass against CR-2144"
+            f"lift {lift:,.0f} N vs weight {weight:,.0f} N — check CL, q, S and mass against CR-2144"
         )
 
     def test_fc1_lift_balances_weight(self):
@@ -245,7 +244,9 @@ class TestValidationTargets:
         is that an order-of-magnitude error would show."""
         lanchester = math.sqrt(2.0) * G / FC2.true_airspeed_m_s
         ratio = lanchester / FC2_MODES["phugoid"].omega_n_rad_s
-        assert 0.5 < ratio < 2.0, f"Lanchester {lanchester:.4f} vs published {FC2_MODES['phugoid'].omega_n_rad_s}"
+        assert 0.5 < ratio < 2.0, (
+            f"Lanchester {lanchester:.4f} vs published {FC2_MODES['phugoid'].omega_n_rad_s}"
+        )
 
     def test_fc1_modes_are_also_physical(self):
         assert FC1_MODES["phugoid"].zeta < FC1_MODES["short_period"].zeta
