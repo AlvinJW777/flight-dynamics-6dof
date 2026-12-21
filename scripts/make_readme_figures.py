@@ -30,6 +30,9 @@ from flightdyn.aircraft.b747 import (
     FC2_LATERAL,
     FC2_LONGITUDINAL,
     FC2_MODES,
+    FC2_THRUST_ARM_FT,
+    FC2_THRUST_INCIDENCE_DEG,
+    FC2_THRUST_MAX_LBF,
     GEOMETRY,
 )
 from flightdyn.analysis.linear import (
@@ -79,7 +82,9 @@ def save(fig, name):
 
 
 def build():
-    prop = Propulsion(lbf_to_n(4 * 46000.0), math.radians(2.5), ft_to_m(10.0))
+    prop = Propulsion(
+        lbf_to_n(FC2_THRUST_MAX_LBF), math.radians(FC2_THRUST_INCIDENCE_DEG), ft_to_m(FC2_THRUST_ARM_FT)
+    )
     model = AeroModel(
         GEOMETRY,
         FC2_LONGITUDINAL,

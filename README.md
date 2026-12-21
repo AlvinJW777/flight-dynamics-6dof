@@ -35,7 +35,7 @@ All five classical modes are recovered:
 | Mode | Character |
 |---|---|
 | Short period | ζ = 0.591, T = 8.7 s |
-| Phugoid | ζ = 0.017, T = 51 s |
+| Phugoid | ζ = 0.017, T = 49.7 s |
 | Dutch roll | ζ = 0.129, T = 8.3 s |
 | Roll subsidence | τ = 0.82 s |
 | Spiral | τ = 27 s, stable |

@@ -208,6 +208,24 @@ FC2_LATERAL = LateralDerivatives(
     Cn_dr=-0.109,
 )
 
+#: Propulsion for the 747-100 at F/C 2.
+#:
+#: Provenance is split, and the split matters:
+#:
+#: * Incidence (2.5 deg to the fuselage reference line) and moment arm (10 ft) are
+#:   the CR-2144 Section IX values ``i_th`` and ``l_th``. Their page reference has
+#:   not yet been recorded here.
+#: * Maximum thrust (4 x 46,000 lbf, roughly four JT9D-3s) is a **modelling
+#:   assumption**, not CR-2144 data. See ASSUMPTIONS.md section 2.
+#:
+#: The assumed value does not reach any validated result. Thrust is modelled as
+#: speed-independent, so maximum thrust only rescales the trim throttle setting;
+#: the linearised state matrix and every eigenvalue are unchanged. That is tested
+#: rather than asserted (tests/test_api.py).
+FC2_THRUST_MAX_LBF = 4 * 46000.0
+FC2_THRUST_INCIDENCE_DEG = 2.5
+FC2_THRUST_ARM_FT = 10.0
+
 #: Table IX-4, column 2 (PDF p. 234). Body axis, source units (ft, slug, s).
 #: The VERIFICATION target: our numerically linearised A matrix must reproduce
 #: the state matrix these imply.
