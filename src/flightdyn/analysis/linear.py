@@ -33,8 +33,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from ..frames import euler_to_quat, quat_to_euler
 from ..dynamics import IDX_POS, IDX_QUAT, IDX_RATE, IDX_VEL, N_STATES
+from ..frames import euler_to_quat, quat_to_euler
 
 #: Euler-chart state ordering used for linearisation.
 EULER_STATE_NAMES = ("u", "v", "w", "p", "q", "r", "phi", "theta", "psi", "pn", "pe", "pd")

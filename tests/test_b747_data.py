@@ -30,7 +30,6 @@ from flightdyn.aircraft.b747 import (
     GEOMETRY,
 )
 from flightdyn.atmosphere import isa
-from flightdyn.units import ft2_to_m2, ft_to_m
 
 G = 9.80665
 

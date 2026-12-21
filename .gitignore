@@ -21,3 +21,10 @@ references/pages/
 
 # generated, but committed so the repo is viewable without running anything
 !visualiser.html
+
+# Coverage / build artefacts
+.coverage
+coverage.xml
+htmlcov/
+dist/
+build/

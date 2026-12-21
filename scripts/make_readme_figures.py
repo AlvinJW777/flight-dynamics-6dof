@@ -23,8 +23,8 @@ import numpy as np
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "src"))
 
-from flightdyn.aerodynamics import AeroModel, Propulsion  # noqa: E402
-from flightdyn.aircraft.b747 import (  # noqa: E402
+from flightdyn.aerodynamics import AeroModel, Propulsion
+from flightdyn.aircraft.b747 import (
     FC2,
     FC2_BODY,
     FC2_LATERAL,
@@ -32,7 +32,7 @@ from flightdyn.aircraft.b747 import (  # noqa: E402
     FC2_MODES,
     GEOMETRY,
 )
-from flightdyn.analysis.linear import (  # noqa: E402
+from flightdyn.analysis.linear import (
     LATERAL,
     LONGITUDINAL,
     euler_derivative,
@@ -43,11 +43,11 @@ from flightdyn.analysis.linear import (  # noqa: E402
     quat_state_to_euler,
     submatrix,
 )
-from flightdyn.atmosphere import isa  # noqa: E402
-from flightdyn.dynamics import IDX_VEL, propagate  # noqa: E402
-from flightdyn.frames import quat_to_euler  # noqa: E402
-from flightdyn.trim import trim_straight_level, trimmed_derivative  # noqa: E402
-from flightdyn.units import ft_to_m, lbf_to_n  # noqa: E402
+from flightdyn.atmosphere import isa
+from flightdyn.dynamics import IDX_VEL, propagate
+from flightdyn.frames import quat_to_euler
+from flightdyn.trim import trim_straight_level, trimmed_derivative
+from flightdyn.units import ft_to_m, lbf_to_n
 
 OUT = REPO / "figures" / "readme"
 BG, FG, GRID = "#ffffff", "#1a1a1a", "#d8d8d8"

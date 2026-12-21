@@ -93,7 +93,7 @@ class TestGeopotentialAltitude:
 class TestPhysicalConsistency:
     """Relations that must hold at every altitude, independent of the table."""
 
-    ALTITUDES = [0, 500, 3000, 7500, 10999, 11001, 14000, 19000]
+    ALTITUDES = (0, 500, 3000, 7500, 10999, 11001, 14000, 19000)
 
     @pytest.mark.parametrize("h", ALTITUDES)
     def test_ideal_gas_law_closes(self, h):

@@ -21,7 +21,7 @@ import math
 import numpy as np
 import pytest
 
-from flightdyn.aerodynamics import AeroModel, Controls, Propulsion
+from flightdyn.aerodynamics import AeroModel, Propulsion
 from flightdyn.aircraft.b747 import (
     FC2,
     FC2_BODY,
@@ -45,7 +45,7 @@ from flightdyn.analysis.linear import (
 )
 from flightdyn.atmosphere import isa
 from flightdyn.dynamics import IDX_POS, IDX_RATE, IDX_VEL, propagate
-from flightdyn.frames import airdata, quat_to_euler
+from flightdyn.frames import airdata
 from flightdyn.trim import trim_straight_level, trimmed_derivative
 from flightdyn.units import FOOT_TO_METRE, ft_to_m, lbf_to_n
 
@@ -273,7 +273,7 @@ class TestPerturbationSize:
         """
         d = euler_derivative(trimmed_derivative(model, FC2_BODY, FC2.altitude_m, trimmed.controls))
         y0 = quat_state_to_euler(trimmed.state)
-        steps, errors = perturbation_sweep(d, y0, index=0, reference_column=A[:, 0])
+        _steps, errors = perturbation_sweep(d, y0, index=0, reference_column=A[:, 0])
         i = int(np.argmin(errors))
         assert errors[0] / errors[i] > 1e6, "round-off should dominate at the smallest step"
         assert errors[-1] / errors[i] > 100, "truncation should dominate at the largest step"
@@ -290,7 +290,7 @@ class TestPerturbationSize:
         """
         d = euler_derivative(trimmed_derivative(model, FC2_BODY, FC2.altitude_m, trimmed.controls))
         y0 = quat_state_to_euler(trimmed.state)
-        steps, errors = perturbation_sweep(d, y0, index=4, reference_column=A[:, 4])
+        _steps, errors = perturbation_sweep(d, y0, index=4, reference_column=A[:, 4])
         i = int(np.argmin(errors))
         assert errors[0] / errors[i] > 1e6, "round-off still dominates at small h"
         assert errors[-1] / errors[i] < 10.0, "no significant truncation branch expected"

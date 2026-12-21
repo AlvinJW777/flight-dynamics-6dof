@@ -41,7 +41,7 @@ references are given on every block so checking is quick.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 from ..dynamics import RigidBody
 from ..units import (

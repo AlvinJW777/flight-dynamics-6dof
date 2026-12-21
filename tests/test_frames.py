@@ -174,7 +174,6 @@ class TestKinematics:
     def test_omega_matrix_is_skew_symmetric(self):
         """Skew-symmetry is what conserves the norm analytically. If Ω is not
         skew, the quaternion will drift no matter how small the timestep."""
-        q = IDENTITY_Q
         for omega in ([0.1, 0, 0], [0, 0.2, 0], [0, 0, -0.3], [0.1, -0.2, 0.3]):
             # reconstruct Omega column by column from the linear operator
             Omega = np.column_stack([

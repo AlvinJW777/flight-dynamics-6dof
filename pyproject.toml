@@ -1,29 +1,117 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "flightdyn"
 version = "0.1.0"
-description = "Six-degree-of-freedom aircraft flight dynamics, trim, linearisation and modal analysis"
+description = "Six-degree-of-freedom aircraft flight dynamics — trim, numerical linearisation and modal analysis, verified and validated against NASA CR-2144"
 readme = "README.md"
 requires-python = ">=3.10"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "Alvin Wilson" }]
-dependencies = ["numpy>=1.21", "scipy>=1.7", "matplotlib>=3.4"]
+keywords = [
+    "flight-dynamics",
+    "aerospace",
+    "6dof",
+    "aircraft",
+    "stability-and-control",
+    "flight-mechanics",
+    "trim",
+    "linearisation",
+    "eigenvalues",
+    "boeing-747",
+    "nasa",
+    "verification-and-validation",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Education",
+    "Intended Audience :: Science/Research",
+    "Natural Language :: English",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Scientific/Engineering",
+    "Topic :: Scientific/Engineering :: Physics",
+    "Topic :: Education",
+    "Typing :: Typed",
+]
+# The library itself needs only these. Plotting lives in an extra because nothing
+# under src/ imports matplotlib — only the figure scripts and examples do.
+dependencies = ["numpy>=1.21", "scipy>=1.7"]
 
 [project.optional-dependencies]
-dev = ["pytest>=7.0", "pytest-cov>=4.0", "ruff>=0.1"]
+plot = ["matplotlib>=3.4"]
+test = ["pytest>=7.0", "pytest-cov>=4.0"]
+dev = [
+    "flightdyn[plot,test]",
+    "ruff==0.17.8",
+    "build>=1.2",
+    "twine>=5.0",
+]
+
+[project.scripts]
+flightdyn = "flightdyn.__main__:main"
+
+[project.urls]
+Homepage = "https://github.com/AlvinJW777/flight-dynamics-6dof"
+Source = "https://github.com/AlvinJW777/flight-dynamics-6dof"
+Issues = "https://github.com/AlvinJW777/flight-dynamics-6dof/issues"
+Changelog = "https://github.com/AlvinJW777/flight-dynamics-6dof/blob/main/CHANGELOG.md"
+Validation = "https://github.com/AlvinJW777/flight-dynamics-6dof/blob/main/VALIDATION.md"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+flightdyn = ["py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 # src/ layout: without this a fresh clone cannot import the package
 # and every test errors on collection.
 pythonpath = ["src"]
+addopts = ["-ra", "--strict-markers"]
+markers = ["examples: runs the scripts in examples/ end to end"]
+
+[tool.coverage.run]
+source = ["flightdyn"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+# A gate, not a target. Set just under the measured value at release so that a
+# change which removes tests or adds untested code fails CI visibly.
+fail_under = 90
+exclude_also = ["if __name__ == .__main__.:"]
 
 [tool.ruff]
 line-length = 110
 src = ["src", "tests"]
+target-version = "py310"
+
+[tool.ruff.lint]
+# Explicit, so a ruff upgrade cannot silently change what CI enforces.
+select = ["E", "F", "W", "I", "RUF"]
+ignore = [
+    "E501",    # the formatter owns line length; long strings and URLs are fine
+    "E741",    # `l` and `I` are standard notation here (rolling moment, inertia)
+    "RUF001",  # unicode in strings is deliberate: σ, ζ, ω in output
+    "RUF002",
+    "RUF003",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# These insert src/ onto sys.path so they run from a bare clone without installing.
+"scripts/*" = ["E402"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["flightdyn"]

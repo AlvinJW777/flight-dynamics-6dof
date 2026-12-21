@@ -24,24 +24,33 @@ import math
 import sys
 from pathlib import Path
 
-import numpy as np
-
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "src"))
 
-from flightdyn.aerodynamics import AeroModel, Propulsion  # noqa: E402
-from flightdyn.aircraft.b747 import (  # noqa: E402
-    FC2, FC2_BODY, FC2_LATERAL, FC2_LONGITUDINAL, FC2_MODES, GEOMETRY,
+from flightdyn.aerodynamics import AeroModel, Propulsion
+from flightdyn.aircraft.b747 import (
+    FC2,
+    FC2_BODY,
+    FC2_LATERAL,
+    FC2_LONGITUDINAL,
+    FC2_MODES,
+    GEOMETRY,
 )
-from flightdyn.analysis.linear import (  # noqa: E402
-    LATERAL, LONGITUDINAL, euler_derivative, jacobian, lateral_modes,
-    longitudinal_modes, quat_state_to_euler, submatrix,
+from flightdyn.analysis.linear import (
+    LATERAL,
+    LONGITUDINAL,
+    euler_derivative,
+    jacobian,
+    lateral_modes,
+    longitudinal_modes,
+    quat_state_to_euler,
+    submatrix,
 )
-from flightdyn.atmosphere import isa  # noqa: E402
-from flightdyn.dynamics import IDX_RATE, IDX_VEL, propagate  # noqa: E402
-from flightdyn.frames import airdata, quat_to_euler  # noqa: E402
-from flightdyn.trim import trim_straight_level, trimmed_derivative  # noqa: E402
-from flightdyn.units import ft_to_m, lbf_to_n  # noqa: E402
+from flightdyn.atmosphere import isa
+from flightdyn.dynamics import IDX_RATE, IDX_VEL, propagate
+from flightdyn.frames import airdata, quat_to_euler
+from flightdyn.trim import trim_straight_level, trimmed_derivative
+from flightdyn.units import ft_to_m, lbf_to_n
 
 FRAMES = 400
 
@@ -86,7 +95,7 @@ def simulate_modes():
         att, trace = [], []
         for s in traj:
             phi, theta, psi = quat_to_euler(s[6:10])
-            V, alpha, beta = airdata(s[IDX_VEL])
+            V, alpha, _beta = airdata(s[IDX_VEL])
             att.append([round(phi, 6), round(theta, 6), round(psi, 6)])
             trace.append([round(math.degrees(alpha), 4), round(V - FC2.true_airspeed_m_s, 4),
                           round(math.degrees(phi), 4)])
