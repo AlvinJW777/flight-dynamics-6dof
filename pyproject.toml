@@ -38,6 +38,7 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Topic :: Scientific/Engineering",
     "Topic :: Scientific/Engineering :: Physics",
     "Topic :: Education",
@@ -45,7 +46,9 @@ classifiers = [
 ]
 # The library itself needs only these. Plotting lives in an extra because nothing
 # under src/ imports matplotlib — only the figure scripts and examples do.
-dependencies = ["numpy>=1.21", "scipy>=1.7"]
+# Floors are the oldest releases with Python 3.10 wheels, and are tested in CI
+# (the "oldest dependencies" job) rather than assumed.
+dependencies = ["numpy>=1.21.3", "scipy>=1.7.2"]
 
 [project.optional-dependencies]
 plot = ["matplotlib>=3.4"]

@@ -1,0 +1,4 @@
+# Ship what is needed to run the full test suite and read the evidence from the sdist.
+include CHANGELOG.md CITATION.cff ASSUMPTIONS.md SPECIFICATION.md VALIDATION.md
+recursive-include examples *.py *.md
+recursive-include tests *.py
